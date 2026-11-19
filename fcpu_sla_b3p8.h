@@ -1,10 +1,10 @@
-#ifndef _FCPU_SLA_B3P8_H_
-#define _FCPU_SLA_B3P8_H_
+#ifndef FCPU_SLA_B3P8_H
+#define FCPU_SLA_B3P8_H
 
 #include <stdint.h>
 
-#ifndef _UINT_ALIASES_
-#define _UINT_ALIASES_
+#ifndef UINT_ALIASES
+#define UINT_ALIASES
 
 typedef uint8_t  byte;
 typedef uint16_t word;
@@ -13,13 +13,21 @@ typedef uint64_t qword;
 
 #endif
 
+#ifndef FCPU_DECL
+    #ifdef FCPU_STATIC
+        #define FCPU_DECL static
+    #else
+        #define FCPU_DECL extern
+    #endif
+#endif
+
 #ifdef FCPU_NAME
-  #undef FCPU_NAME
+    #undef FCPU_NAME
 #endif
 #define FCPU_NAME "SLA-B3P8"
 
 #ifdef FCPU_CLOCK_SPEED
-  #undef FCPU_CLOCK_SPEED
+    #undef FCPU_CLOCK_SPEED
 #endif
 #define FCPU_CLOCK_SPEED 3800
 
@@ -46,23 +54,31 @@ typedef enum {
 extern "C" {
 #endif
 
-extern void sla_b3p8_reset();
-extern byte sla_b3p8_step();
+FCPU_DECL void sla_b3p8_reset(void);
+FCPU_DECL byte sla_b3p8_step(void);
 
 #ifdef __cplusplus
 }
 #endif
 
 #ifndef FCPU_NO_ALIASES
-  #define fcpu_reset() sla_b3p8_reset()
-  #define fcpu_step() sla_b3p8_step()
+    #define fcpu_reset() sla_b3p8_reset()
+    #define fcpu_step()  sla_b3p8_step()
 #endif
 
 #if defined(FCPU_IMPLEMENTATION) || defined(VGLIN_IMPLEMENTATION)
 #define FCPU_IMPLEMENTATION_INCLUDED (1)
 
-#ifndef _VGLINS_MEMORY_MAP_H_
-  #error "no memory map given"
+#ifndef VGLINS_MEMORY_MAP_H
+    #error "no memory map given"
+#endif
+
+#ifndef FCPU_DEF
+    #ifdef FCPU_STATIC
+        #define FCPU_DEF static
+    #else
+        #define FCPU_DEF
+    #endif
 #endif
 
 typedef struct {
@@ -74,19 +90,19 @@ typedef struct {
 } sla_b3p8_state;
 
 #ifdef _fcpu
-  #undef _fcpu
+    #undef _fcpu
 #endif
 
 #define _fcpu _sla_b3p8
-static sla_b3p8_state _fcpu = {0};
+FCPU_DEF sla_b3p8_state _fcpu = {0};
 
-void sla_b3p8_reset() {
+FCPU_DEF void sla_b3p8_reset(void) {
     _fcpu.pc = 0;
     _fcpu.flags = 0;
     _fcpu.reg.a = 0;
 }
 
-byte sla_b3p8_step() {
+FCPU_DEF byte sla_b3p8_step(void) {
     switch (vmm_read(_fcpu.pc++)) {
         case OP_INC:
             _fcpu.flags = (++_fcpu.reg.a) == 0;
@@ -151,7 +167,6 @@ byte sla_b3p8_step() {
 }
 
 #undef _fcpu
-
 #endif
 
 #endif
